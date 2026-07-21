@@ -24,6 +24,8 @@ NestJS를 중심으로 백엔드의 기본기부터 데이터베이스, 인증, 
 - DTO와 `class-validator`를 이용한 입력 검증
 - REST API의 상태 코드와 예외 처리
 - Service 단위 테스트
+- Query DTO를 이용한 검색과 정렬
+- 실제 HTTP 요청을 이용한 E2E 테스트
 
 ### 실행 방법
 
@@ -44,6 +46,13 @@ pnpm start:dev
 | `PATCH`  | `/api/posts/:id` | 게시글 수정      |
 | `DELETE` | `/api/posts/:id` | 게시글 삭제      |
 
+목록 API는 다음 쿼리를 지원합니다.
+
+| Query     | Value               | Default  | Description               |
+| --------- | ------------------- | -------- | ------------------------- |
+| `keyword` | 문자열              | 없음     | 제목과 본문을 검색        |
+| `sort`    | `latest`, `oldest`  | `latest` | 생성일을 기준으로 정렬    |
+
 게시글 생성 예시:
 
 ```bash
@@ -52,9 +61,16 @@ curl -X POST http://localhost:3000/api/posts \
   -d '{"title":"NestJS 시작","content":"첫 게시글입니다."}'
 ```
 
+검색 및 정렬 예시:
+
+```bash
+curl 'http://localhost:3000/api/posts?keyword=nestjs&sort=latest'
+```
+
 ### 실행 명령어
 
 ```bash
 pnpm build
 pnpm test
+pnpm test:e2e
 ```
