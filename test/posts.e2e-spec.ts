@@ -49,7 +49,17 @@ describe('Posts API (e2e)', () => {
       .delete(`/api/posts/${postId}`)
       .set('x-admin-key', 'local-admin-key-1234')
       .expect(204);
-    await request(app.getHttpServer()).get(`/api/posts/${postId}`).expect(404);
+    await request(app.getHttpServer())
+      .get(`/api/posts/${postId}`)
+      .expect(404)
+      .expect(({ body }) => {
+        expect(body).toMatchObject({
+          statusCode: 404,
+          error: 'Not Found',
+          path: `/api/posts/${postId}`,
+        });
+        expect(body.timestamp).toBeDefined();
+      });
   });
 
   it('searches posts and sorts matching results', async () => {
@@ -90,10 +100,34 @@ describe('Posts API (e2e)', () => {
     await request(app.getHttpServer())
       .post('/api/posts')
       .send({ title: '', unknown: true })
-      .expect(400);
+      .expect(400)
+      .expect(({ body }) => {
+        expect(body.statusCode).toBe(400);
+        expect(body.error).toBe('Bad Request');
+        expect(body.message).toEqual(expect.any(Array));
+        expect(body.path).toBe('/api/posts');
+      });
 
     await request(app.getHttpServer())
       .get('/api/posts?sort=popular')
       .expect(400);
+  });
+
+  it('protects post deletion with the admin API key', async () => {
+    const created = await request(app.getHttpServer())
+      .post('/api/posts')
+      .send({ title: 'Protected', content: 'Guard' })
+      .expect(201);
+
+    await request(app.getHttpServer())
+      .delete(`/api/posts/${created.body.data.id}`)
+      .expect(403)
+      .expect(({ body }) => {
+        expect(body).toMatchObject({
+          statusCode: 403,
+          error: 'Forbidden',
+          message: 'Valid admin API key is required',
+        });
+      });
   });
 });
