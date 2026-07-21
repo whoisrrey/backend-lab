@@ -44,7 +44,10 @@ describe('Posts API (e2e)', () => {
         expect(body.title).toBe('Updated NestJS');
       });
 
-    await request(app.getHttpServer()).delete(`/api/posts/${postId}`).expect(204);
+    await request(app.getHttpServer())
+      .delete(`/api/posts/${postId}`)
+      .set('x-admin-key', 'local-admin-key-1234')
+      .expect(204);
     await request(app.getHttpServer()).get(`/api/posts/${postId}`).expect(404);
   });
 
