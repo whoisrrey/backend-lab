@@ -31,4 +31,16 @@ describe('validateEnvironment', () => {
       );
     },
   );
+
+  it('accepts a custom admin API key', () => {
+    expect(
+      validateEnvironment({ ADMIN_API_KEY: 'custom-admin-key-1234' }),
+    ).toMatchObject({ ADMIN_API_KEY: 'custom-admin-key-1234' });
+  });
+
+  it('rejects an admin API key shorter than 16 characters', () => {
+    expect(() => validateEnvironment({ ADMIN_API_KEY: 'short' })).toThrow(
+      'ADMIN_API_KEY must contain at least 16 characters',
+    );
+  });
 });
