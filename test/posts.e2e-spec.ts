@@ -27,13 +27,14 @@ describe('Posts API (e2e)', () => {
       .send({ title: 'NestJS', content: 'E2E testing' })
       .expect(201);
 
-    const postId = created.body.id as string;
+    const postId = created.body.data.id as string;
 
     await request(app.getHttpServer())
       .get(`/api/posts/${postId}`)
       .expect(200)
       .expect(({ body }) => {
-        expect(body.title).toBe('NestJS');
+        expect(body.data.title).toBe('NestJS');
+        expect(body.timestamp).toBeDefined();
       });
 
     await request(app.getHttpServer())
@@ -41,7 +42,7 @@ describe('Posts API (e2e)', () => {
       .send({ title: 'Updated NestJS' })
       .expect(200)
       .expect(({ body }) => {
-        expect(body.title).toBe('Updated NestJS');
+        expect(body.data.title).toBe('Updated NestJS');
       });
 
     await request(app.getHttpServer())
@@ -69,21 +70,19 @@ describe('Posts API (e2e)', () => {
       .get('/api/posts?keyword=nestjs&sort=latest')
       .expect(200)
       .expect(({ body }) => {
-        expect(body).toHaveLength(2);
-        expect(body.map(({ title }: { title: string }) => title)).toEqual([
-          'Second post',
-          'First NestJS post',
-        ]);
+        expect(body.data).toHaveLength(2);
+        expect(
+          body.data.map(({ title }: { title: string }) => title),
+        ).toEqual(['Second post', 'First NestJS post']);
       });
 
     await request(app.getHttpServer())
       .get('/api/posts?keyword=nestjs&sort=oldest')
       .expect(200)
       .expect(({ body }) => {
-        expect(body.map(({ title }: { title: string }) => title)).toEqual([
-          'First NestJS post',
-          'Second post',
-        ]);
+        expect(
+          body.data.map(({ title }: { title: string }) => title),
+        ).toEqual(['First NestJS post', 'Second post']);
       });
   });
 

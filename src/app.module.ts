@@ -1,5 +1,7 @@
 import { MiddlewareConsumer, Module, NestModule, RequestMethod } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { APP_INTERCEPTOR } from '@nestjs/core';
+import { ResponseInterceptor } from './common/interceptors/response.interceptor';
 import { RequestLoggingMiddleware } from './common/middleware/request-logging.middleware';
 import { validateEnvironment } from './config/env.validation';
 import { PostsModule } from './posts/posts.module';
@@ -12,6 +14,12 @@ import { PostsModule } from './posts/posts.module';
       validate: validateEnvironment,
     }),
     PostsModule,
+  ],
+  providers: [
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: ResponseInterceptor,
+    },
   ],
 })
 export class AppModule implements NestModule {
