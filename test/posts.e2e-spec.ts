@@ -27,13 +27,14 @@ describe('Posts API (e2e)', () => {
       .send({ title: 'NestJS', content: 'E2E testing' })
       .expect(201);
 
-    const postId = created.body.id as string;
+    const postId = created.body.data.id as string;
 
     await request(app.getHttpServer())
       .get(`/api/posts/${postId}`)
       .expect(200)
       .expect(({ body }) => {
-        expect(body.title).toBe('NestJS');
+        expect(body.data.title).toBe('NestJS');
+        expect(body.timestamp).toBeDefined();
       });
 
     await request(app.getHttpServer())
@@ -41,11 +42,24 @@ describe('Posts API (e2e)', () => {
       .send({ title: 'Updated NestJS' })
       .expect(200)
       .expect(({ body }) => {
-        expect(body.title).toBe('Updated NestJS');
+        expect(body.data.title).toBe('Updated NestJS');
       });
 
-    await request(app.getHttpServer()).delete(`/api/posts/${postId}`).expect(204);
-    await request(app.getHttpServer()).get(`/api/posts/${postId}`).expect(404);
+    await request(app.getHttpServer())
+      .delete(`/api/posts/${postId}`)
+      .set('x-admin-key', 'local-admin-key-1234')
+      .expect(204);
+    await request(app.getHttpServer())
+      .get(`/api/posts/${postId}`)
+      .expect(404)
+      .expect(({ body }) => {
+        expect(body).toMatchObject({
+          statusCode: 404,
+          error: 'Not Found',
+          path: `/api/posts/${postId}`,
+        });
+        expect(body.timestamp).toBeDefined();
+      });
   });
 
   it('searches posts and sorts matching results', async () => {
@@ -66,21 +80,19 @@ describe('Posts API (e2e)', () => {
       .get('/api/posts?keyword=nestjs&sort=latest')
       .expect(200)
       .expect(({ body }) => {
-        expect(body).toHaveLength(2);
-        expect(body.map(({ title }: { title: string }) => title)).toEqual([
-          'Second post',
-          'First NestJS post',
-        ]);
+        expect(body.data).toHaveLength(2);
+        expect(
+          body.data.map(({ title }: { title: string }) => title),
+        ).toEqual(['Second post', 'First NestJS post']);
       });
 
     await request(app.getHttpServer())
       .get('/api/posts?keyword=nestjs&sort=oldest')
       .expect(200)
       .expect(({ body }) => {
-        expect(body.map(({ title }: { title: string }) => title)).toEqual([
-          'First NestJS post',
-          'Second post',
-        ]);
+        expect(
+          body.data.map(({ title }: { title: string }) => title),
+        ).toEqual(['First NestJS post', 'Second post']);
       });
   });
 
@@ -88,10 +100,34 @@ describe('Posts API (e2e)', () => {
     await request(app.getHttpServer())
       .post('/api/posts')
       .send({ title: '', unknown: true })
-      .expect(400);
+      .expect(400)
+      .expect(({ body }) => {
+        expect(body.statusCode).toBe(400);
+        expect(body.error).toBe('Bad Request');
+        expect(body.message).toEqual(expect.any(Array));
+        expect(body.path).toBe('/api/posts');
+      });
 
     await request(app.getHttpServer())
       .get('/api/posts?sort=popular')
       .expect(400);
+  });
+
+  it('protects post deletion with the admin API key', async () => {
+    const created = await request(app.getHttpServer())
+      .post('/api/posts')
+      .send({ title: 'Protected', content: 'Guard' })
+      .expect(201);
+
+    await request(app.getHttpServer())
+      .delete(`/api/posts/${created.body.data.id}`)
+      .expect(403)
+      .expect(({ body }) => {
+        expect(body).toMatchObject({
+          statusCode: 403,
+          error: 'Forbidden',
+          message: 'Valid admin API key is required',
+        });
+      });
   });
 });

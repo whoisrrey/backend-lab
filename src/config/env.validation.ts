@@ -5,6 +5,7 @@ type NodeEnvironment = (typeof NODE_ENVIRONMENTS)[number];
 export interface EnvironmentVariables extends Record<string, unknown> {
   NODE_ENV: NodeEnvironment;
   PORT: number;
+  ADMIN_API_KEY: string;
 }
 
 export function validateEnvironment(
@@ -12,6 +13,7 @@ export function validateEnvironment(
 ): EnvironmentVariables {
   const nodeEnvironment = config.NODE_ENV ?? 'development';
   const port = Number(config.PORT ?? 3000);
+  const adminApiKey = config.ADMIN_API_KEY ?? 'local-admin-key-1234';
 
   if (
     typeof nodeEnvironment !== 'string' ||
@@ -26,9 +28,14 @@ export function validateEnvironment(
     throw new Error('PORT must be an integer between 1 and 65535');
   }
 
+  if (typeof adminApiKey !== 'string' || adminApiKey.length < 16) {
+    throw new Error('ADMIN_API_KEY must contain at least 16 characters');
+  }
+
   return {
     ...config,
     NODE_ENV: nodeEnvironment as NodeEnvironment,
     PORT: port,
+    ADMIN_API_KEY: adminApiKey,
   };
 }
