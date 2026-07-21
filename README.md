@@ -26,15 +26,38 @@ NestJS를 중심으로 백엔드의 기본기부터 데이터베이스, 인증, 
 - Service 단위 테스트
 - Query DTO를 이용한 검색과 정렬
 - 실제 HTTP 요청을 이용한 E2E 테스트
+- ConfigModule을 이용한 환경별 설정 관리
+- Middleware를 이용한 HTTP 요청 로깅
 
 ### 실행 방법
 
 ```bash
 pnpm install
+cp .env.example .env
 pnpm start:dev
 ```
 
-서버는 `http://localhost:3000/api`에서 실행됩니다.
+서버는 기본적으로 `http://localhost:3000/api`에서 실행됩니다.
+
+### 환경변수
+
+| Variable   | Value                                 | Default       | Description |
+| ---------- | ------------------------------------- | ------------- | ----------- |
+| `NODE_ENV` | `development`, `test`, `production`  | `development` | 실행 환경   |
+| `PORT`     | `1`부터 `65535` 사이의 정수           | `3000`        | 서버 포트   |
+
+애플리케이션 시작 시 환경변수를 검증합니다. 지원하지 않는 실행 환경이나 잘못된 포트를 설정하면 서버가 실행되지 않습니다.
+
+### 요청 로그
+
+모든 HTTP 응답이 완료되면 메서드, 경로, 상태 코드와 처리 시간을 기록합니다.
+
+```text
+GET /api/posts 200 2.4ms
+POST /api/posts 201 1.1ms
+```
+
+쿼리 문자열과 요청 본문은 토큰이나 개인정보가 포함될 수 있어 기록하지 않습니다.
 
 ### API
 
