@@ -1,2 +1,60 @@
 # backend-lab
-백엔드 실습용 레포지토리
+
+NestJS를 중심으로 백엔드의 기본기부터 데이터베이스, 인증, 캐시, 메시지 큐와 운영까지 단계적으로 실습하는 저장소입니다.
+
+## 📌 목차
+
+1. NestJS와 TypeScript 기본기
+2. PostgreSQL과 ORM
+3. 인증과 인가
+4. 테스트 전략
+5. Redis와 동시성
+6. MongoDB와 데이터 모델링
+7. 메시지 큐와 비동기 처리
+8. Docker, CI/CD, 관측성과 배포
+
+## Step 1: NestJS 기본기
+
+현재 단계에서는 데이터베이스 대신 메모리에 게시글을 저장합니다. 먼저 NestJS의 요청 흐름과 각 계층의 책임에 집중합니다.
+
+### 학습 목표
+
+- Module, Controller, Provider(Service)의 역할 이해
+- 의존성 주입을 이용한 객체 간 결합
+- DTO와 `class-validator`를 이용한 입력 검증
+- REST API의 상태 코드와 예외 처리
+- Service 단위 테스트
+
+### 실행 방법
+
+```bash
+pnpm install
+pnpm start:dev
+```
+
+서버는 `http://localhost:3000/api`에서 실행됩니다.
+
+### API
+
+| Method   | Endpoint         | Description      |
+| -------- | ---------------- | ---------------- |
+| `POST`   | `/api/posts`     | 게시글 생성      |
+| `GET`    | `/api/posts`     | 게시글 목록 조회 |
+| `GET`    | `/api/posts/:id` | 게시글 단건 조회 |
+| `PATCH`  | `/api/posts/:id` | 게시글 수정      |
+| `DELETE` | `/api/posts/:id` | 게시글 삭제      |
+
+게시글 생성 예시:
+
+```bash
+curl -X POST http://localhost:3000/api/posts \
+  -H 'Content-Type: application/json' \
+  -d '{"title":"NestJS 시작","content":"첫 게시글입니다."}'
+```
+
+### 실행 명령어
+
+```bash
+pnpm build
+pnpm test
+```
